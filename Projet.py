@@ -1,14 +1,7 @@
 import pandas as pd
 from pathlib import Path
 
-
 data_dir = Path(__file__).parent / "Data"
-
-general  = pd.read_csv(data_dir / "general_data.csv")
-emp_surv = pd.read_csv(data_dir / "employee_survey_data.csv")
-mgr_surv = pd.read_csv(data_dir / "manager_survey_data.csv")
-in_time  = pd.read_csv(data_dir / "in_time.csv").rename(columns={"Unnamed: 0": "EmployeeID"})
-out_time = pd.read_csv(data_dir / "out_time.csv").rename(columns={"Unnamed: 0": "EmployeeID"})
 
 # 1. Chargement des fichiers "classiques" (1 ligne par employé)
 general  = pd.read_csv(data_dir / "general_data.csv")
