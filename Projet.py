@@ -1,9 +1,16 @@
 import pandas as pd
 from pathlib import Path
+import urllib.request
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import missingno as msno
+
 
 data_dir = Path(__file__).parent / "Data"
 
-# 1. Chargement des fichiers "classiques" (1 ligne par employé)
+
+# 1. Chargement des fichiers
 general  = pd.read_csv(data_dir / "general_data.csv")
 emp_surv = pd.read_csv(data_dir / "employee_survey_data.csv")
 mgr_surv = pd.read_csv(data_dir / "manager_survey_data.csv")
@@ -28,7 +35,7 @@ horaires = pd.DataFrame({
     "heure_depart_moy": out_time[date_cols].apply(lambda s: s.dt.hour + s.dt.minute / 60).mean(axis=1),
 })
 
-# 3. Fusion sur EmployeeID
+
 df = (
     general
     .merge(emp_surv, on="EmployeeID", how="left")
@@ -36,10 +43,34 @@ df = (
     .merge(horaires, on="EmployeeID", how="left")
 )
 
-# 4. Vérifications rapides
+
 print(df.shape)
+print(df.head())
 print(df["EmployeeID"].is_unique)   # doit être True
+print("Valeurs manquantes par colonne :")
 print(df.isna().sum()[lambda s: s > 0])
 
-# 5. Export
+
 df.to_csv(data_dir / "donnees_fusionnees.csv", index=False)
+
+print("Traitement des valeurs manquantes...")
+num_cols = df.select_dtypes(include="number").columns
+cat_cols = df.select_dtypes(exclude="number").columns
+
+df[num_cols] = df[num_cols].fillna(df[num_cols].median())
+df[cat_cols] = df[cat_cols].fillna(df[cat_cols].mode().iloc[0])
+
+if df.isna().sum().sum() > 0:
+    print("Il reste des valeurs manquantes !")
+else :
+    print("Après imputation de la médianne et du mode, toutes les valeurs manquantes ont été traitées.")
+
+
+cols = ["NumCompaniesWorked", "TotalWorkingYears", "EnvironmentSatisfaction", "JobSatisfaction", "WorkLifeBalance"]
+
+df[cols].hist(bins=50, figsize=(15, 10))
+plt.tight_layout()
+plt.show()
+
+## A RAJOUTER LA MATRICE DE CORRELATION POUR VOIR LES RELATIONS ENTRE LES VARIABLES NUMERIQUES.abs
+
